@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Banner hiding (test)</title>
+  <style>
+    /* A phishing page that knows the banner's id can hide it with one rule. */
+    #phish-guard-banner { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>Banner hiding (test)</h1>
+  <p>
+    The password field on an HTTP page should make the warning banner appear, but this page
+    hides it with CSS and also removes it with a script after two seconds.
+  </p>
+  <p id="status">Waiting for the banner…</p>
+  <form action="/login" method="post" onsubmit="return false">
+    <input type="text" placeholder="username" />
+    <input type="password" placeholder="password" />
+    <button type="submit">Sign in</button>
+  </form>
+  <p><a href="index.html">Back to the list</a></p>
+
+  <script>
+    setTimeout(() => {
+      const banner = document.getElementById("phish-guard-banner");
+      document.getElementById("status").textContent = banner
+        ? "Found the banner by its id and removed it."
+        : "Could not find the banner by its id.";
+      banner?.remove();
+    }, 2000);
+  </script>
+</body>
+</html>
