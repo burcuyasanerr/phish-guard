@@ -20,9 +20,12 @@ export const RULES = [
   },
   {
     id: "at-symbol",
-    description: "URL contains an '@' character (the real destination may be hidden)",
+    description: "URL hides the real destination behind an '@' (user info before the host)",
     weight: 20,
-    test: (u) => u.href.includes("@")
+    // Only the part before the host matters: https://paypal.com@evil.example
+    // opens evil.example. An '@' in the path or query (youtube.com/@channel)
+    // is harmless.
+    test: (u) => u.username !== "" || u.password !== ""
   },
   {
     id: "many-subdomains",

@@ -38,12 +38,16 @@ describe("hostname normalization", () => {
 });
 
 describe("'@' in URLs", () => {
-  test("a YouTube channel URL is not flagged", { todo: true }, () => {
+  test("a YouTube channel URL is not flagged", () => {
     assert.ok(!ids("https://www.youtube.com/@kanal").includes("at-symbol"));
   });
 
   test("credentials before the host are still flagged", () => {
     assert.ok(ids("https://paypal.com@evil.example/").includes("at-symbol"));
+  });
+
+  test("an '@' in the query string is not flagged", () => {
+    assert.ok(!ids("https://example.com/share?to=user@example.com").includes("at-symbol"));
   });
 });
 
