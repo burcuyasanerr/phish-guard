@@ -78,6 +78,11 @@ export function runHeuristics(urlString) {
   } catch {
     return { score: 0, matches: [] };
   }
+  // "evil.xyz." and "evil.xyz" are the same host; drop the trailing dot so
+  // every rule sees the real TLD.
+  if (url.hostname.endsWith(".")) {
+    url.hostname = url.hostname.replace(/\.+$/, "");
+  }
   const matches = RULES.filter((r) => {
     try {
       return r.test(url);

@@ -32,7 +32,7 @@ describe("brand impersonation", () => {
 });
 
 describe("hostname normalization", () => {
-  test("a trailing dot does not hide a suspicious TLD", { todo: true }, () => {
+  test("a trailing dot does not hide a suspicious TLD", () => {
     assert.ok(ids("https://evil.xyz./").includes("suspicious-tld"));
   });
 });
