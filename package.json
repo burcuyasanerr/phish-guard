@@ -6,6 +6,12 @@
   "description": "Chrome extension that detects malicious and phishing websites",
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\"",
-    "serve:test": "python -m http.server 8000 --bind 127.0.0.1 --directory test-pages"
+    "serve:test": "python -m http.server 8000 --bind 127.0.0.1 --directory test-pages",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0"
   }
 }
