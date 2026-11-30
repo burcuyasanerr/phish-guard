@@ -1,9 +1,9 @@
-// Known false positives and bypasses in the URL heuristics.
+// Accuracy tests for the URL heuristics: real sites that must not be flagged
+// (false positives) and phishing tricks that must be caught (bypasses).
 //
-// Tests marked `todo` describe the expected behaviour and do not pass yet.
-// A failing todo test is reported but does not fail `npm test` or CI.
-// When fixing one of these cases, remove `{ todo: true }` first, watch the
-// test fail, then change the code until it passes.
+// When adding a case the code does not handle yet, mark it with
+// `{ todo: true }`. A failing todo test is reported but does not fail
+// `npm test` or CI. Remove the marker in the same change that fixes it.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { runHeuristics } from "../src/lib/heuristics.js";
@@ -12,22 +12,35 @@ const ids = (url) => runHeuristics(url).matches.map((m) => m.id);
 const score = (url) => runHeuristics(url).score;
 
 describe("public suffixes", () => {
-  test("a bank's own .com.tr domain is not brand impersonation", { todo: true }, () => {
+  test("a bank's own .com.tr domain is not brand impersonation", () => {
     assert.ok(!ids("https://www.akbank.com.tr/").includes("brand-impersonation"));
   });
 
-  test("the e-Devlet login page is not suspicious", { todo: true }, () => {
+  test("the e-Devlet login page is not suspicious", () => {
     assert.ok(score("https://www.turkiye.gov.tr/giris") < 30);
+  });
+
+  test("subdomains are counted without the public suffix", () => {
+    assert.ok(!ids("https://a.b.akbank.com.tr/").includes("many-subdomains"));
+    assert.ok(ids("https://a.b.c.example.com/").includes("many-subdomains"));
   });
 });
 
 describe("brand impersonation", () => {
-  test("paypal.xyz is flagged", { todo: true }, () => {
+  test("paypal.xyz is flagged", () => {
     assert.ok(ids("https://paypal.xyz/login").includes("brand-impersonation"));
   });
 
-  test("garanti.tk is flagged", { todo: true }, () => {
+  test("garanti.tk is flagged", () => {
     assert.ok(ids("https://garanti.tk/").includes("brand-impersonation"));
+  });
+
+  test("a brand's own service domain is not flagged", () => {
+    assert.ok(!ids("https://storage.googleapis.com/").includes("brand-impersonation"));
+  });
+
+  test("a brand subdomain on someone else's domain is flagged", () => {
+    assert.ok(ids("https://paypal.com.account-check.example/").includes("brand-impersonation"));
   });
 });
 
