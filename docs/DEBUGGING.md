@@ -11,9 +11,10 @@ DevTools console, so an error only shows up in the console of the part where it 
 
 ## Reload after every change
 
-Chrome keeps running the version of the extension it loaded. After editing any file:
+Chrome loads the extension from `dist/`, not from `src/`. Keep `npm run watch` running in a
+terminal so `dist/` is rebuilt whenever you save. After editing any file:
 
-1. Save the file.
+1. Save the file (and check the watch terminal printed a rebuild).
 2. Go to `chrome://extensions` and click the **reload (⟳)** button on the Phish Guard card.
 3. Reload the page you are testing (F5).
 4. If the service worker DevTools window was open, close it and open it again.
@@ -60,4 +61,4 @@ If it still works, the feature survives the service worker restarting.
 
 The analysis results are currently kept in an in-memory `Map` in the service worker. After the
 service worker restarts, the popup shows *"This page has not been analyzed."* while the badge still
-shows the old result. Fix: store results in `chrome.storage.session` (see roadmap, phase 4C).
+shows the old result. The fix is to keep results in `chrome.storage.session` instead.
