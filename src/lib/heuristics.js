@@ -10,7 +10,9 @@ export const RULES = [
     id: "ip-host",
     description: "Uses a raw IP address instead of a domain name",
     weight: 30,
-    test: (u) => /^\d{1,3}(\.\d{1,3}){3}$/.test(u.hostname)
+    // IPv4 (the URL parser already turns forms like 0x7f.1 into 127.0.0.1)
+    // or IPv6, which the parser keeps in brackets: [::1].
+    test: (u) => /^\d{1,3}(\.\d{1,3}){3}$/.test(u.hostname) || u.hostname.startsWith("[")
   },
   {
     id: "punycode",

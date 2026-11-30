@@ -52,7 +52,7 @@ describe("'@' in URLs", () => {
 });
 
 describe("IP hosts", () => {
-  test("an IPv6 host is detected as a raw IP address", { todo: true }, () => {
+  test("an IPv6 host is detected as a raw IP address", () => {
     assert.ok(ids("http://[::1]/").includes("ip-host"));
   });
 });
