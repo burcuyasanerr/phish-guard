@@ -37,6 +37,8 @@ phish-guard/
 │   ├── popup/                 # Window that opens when the icon is clicked
 │   ├── options/               # Settings (allowed sites)
 │   └── warning/               # Dangerous-site warning page
+├── scripts/
+│   └── build.mjs              # Bundles the service worker with esbuild into dist/
 ├── tests/
 │   └── heuristics.test.js     # Unit tests using Node's built-in test runner
 ├── test-pages/                # Harmless pages for manual testing (npm run serve:test)
@@ -50,9 +52,17 @@ phish-guard/
    ```bash
    git clone https://github.com/burcuyasanerr/phish-guard.git
    ```
-2. Open `chrome://extensions` in Chrome.
-3. Turn on **Developer mode** in the top-right corner.
-4. Click **Load unpacked** and select the `phish-guard` folder.
+2. Install the dependencies and build the extension into `dist/`:
+   ```bash
+   npm install
+   npm run build
+   ```
+3. Open `chrome://extensions` in Chrome.
+4. Turn on **Developer mode** in the top-right corner.
+5. Click **Load unpacked** and select the `phish-guard/dist` folder.
+
+While developing, run `npm run watch` in a terminal: it rebuilds `dist/` on every change.
+You still need to press the reload (⟳) button on the extension card afterwards.
 
 ## Tests
 
