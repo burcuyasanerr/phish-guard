@@ -31,6 +31,11 @@
         <td>Dangerous, 95/100, red banner</td>
       </tr>
       <tr>
+        <td><a href="http://blocked.localhost:8000/clean.html">blocked.localhost</a></td>
+        <td>A host on the sample blocklist that resolves locally (*.localhost points to 127.0.0.1)</td>
+        <td>Redirected to the red warning page</td>
+      </tr>
+      <tr>
         <td><a href="hide-banner.html">hide-banner.html</a></td>
         <td>A page that hides the warning banner by its id (CSS and script)</td>
         <td>The banner should stay visible. Today it is hidden.</td>
@@ -38,7 +43,7 @@
       <tr>
         <td><a href="extension-probe.html">extension-probe.html</a></td>
         <td>A page that detects the extension and opens its warning page with its own URL</td>
-        <td>"Not detected", and the warning page refuses non-http(s) URLs. Today both checks fail.</td>
+        <td>"Not detected", and the warning page does not open from this site.</td>
       </tr>
     </tbody>
   </table>

@@ -2,6 +2,7 @@
   "_comment": "Sample entries. Real data will be updated automatically later.",
   "domains": [
     "example-phishing.test",
+    "blocked.localhost",
     "malware.testing.google.test"
   ]
 }

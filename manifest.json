@@ -20,11 +20,5 @@
     "default_title": "Phish Guard",
     "default_popup": "src/popup/popup.html"
   },
-  "options_page": "src/options/options.html",
-  "web_accessible_resources": [
-    {
-      "resources": ["src/warning/warning.html"],
-      "matches": ["<all_urls>"]
-    }
-  ]
+  "options_page": "src/options/options.html"
 }
