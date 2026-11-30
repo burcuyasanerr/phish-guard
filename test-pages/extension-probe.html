@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Extension probe (test)</title>
+</head>
+<body>
+  <h1>Extension probe (test)</h1>
+  <p>
+    Any website can try these two things. Paste the extension ID from
+    <code>chrome://extensions</code> (Developer mode shows it under the extension name).
+  </p>
+  <p><input id="ext-id" size="40" placeholder="extension ID" /></p>
+
+  <h2>1. Can this page detect the extension?</h2>
+  <p>
+    It requests the warning page from the extension. This only works when the page is listed in
+    <code>web_accessible_resources</code>, which lets any site learn that Phish Guard is installed.
+  </p>
+  <button id="probe">Probe</button>
+  <p id="probe-result"></p>
+
+  <h2>2. Can this page open the warning page with its own URL?</h2>
+  <p>
+    Opens the warning page with a <code>url</code> parameter chosen by this page. Clicking
+    "continue anyway" there should never navigate to a non-http(s) address or allowlist a host
+    the user did not come from.
+  </p>
+  <p>
+    <button class="open" data-url="javascript:alert(document.domain)">Open with a javascript: URL</button>
+    <button class="open" data-url="https://evil.example/">Open with https://evil.example/</button>
+  </p>
+
+  <p><a href="index.html">Back to the list</a></p>
+
+  <script>
+    const base = () => `chrome-extension://${document.getElementById("ext-id").value.trim()}/src/warning/warning.html`;
+
+    document.getElementById("probe").onclick = async () => {
+      const out = document.getElementById("probe-result");
+      try {
+        await fetch(base());
+        out.textContent = "Detected: the extension's warning page is reachable from this site.";
+      } catch {
+        out.textContent = "Not detected: the warning page is not reachable from this site.";
+      }
+    };
+
+    for (const button of document.querySelectorAll(".open")) {
+      button.onclick = () => {
+        window.open(`${base()}?url=${encodeURIComponent(button.dataset.url)}`);
+      };
+    }
+  </script>
+</body>
+</html>
