@@ -1,4 +1,5 @@
-// Collects risk signals from the page content and sends them to the background.
+// Collects risk signals from the page content and sends their ids to the
+// background, which decides how much each signal counts (src/lib/page-signals.js).
 // Note: content scripts cannot be loaded as ES modules, so this file is self-contained.
 
 (function () {
@@ -7,11 +8,7 @@
 
   const passwordFields = document.querySelectorAll('input[type="password"]');
   if (passwordFields.length > 0 && !isHttps) {
-    signals.push({
-      id: "password-over-http",
-      description: "Password field on an unencrypted (HTTP) page",
-      weight: 30
-    });
+    signals.push("password-over-http");
   }
 
   // Form submitting data to a different domain
@@ -21,11 +18,7 @@
     try {
       const target = new URL(action, location.href);
       if (target.hostname && target.hostname !== location.hostname && form.querySelector('input[type="password"]')) {
-        signals.push({
-          id: "cross-domain-form",
-          description: `Password form submits to a different domain (${target.hostname})`,
-          weight: 25
-        });
+        signals.push("cross-domain-form");
         break;
       }
     } catch {

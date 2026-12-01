@@ -1,5 +1,6 @@
 import { analyzeUrl, RISK } from "../lib/analyzer.js";
 import { normalizeHostname } from "../lib/hostname.js";
+import { resolvePageSignals } from "../lib/page-signals.js";
 
 const WARNING_PAGE = chrome.runtime.getURL("src/warning/warning.html");
 
@@ -79,7 +80,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case "PAGE_SIGNALS": {
       const tabId = sender.tab?.id;
       if (tabId == null) return;
-      pageSignals.set(tabId, msg.signals);
+      pageSignals.set(tabId, resolvePageSignals(msg.signals));
       evaluateTab(tabId, sender.tab.url).then((r) => sendResponse(r));
       return true;
     }
