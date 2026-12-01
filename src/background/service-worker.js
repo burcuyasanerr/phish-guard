@@ -1,4 +1,15 @@
 import { analyzeUrl, RISK } from "../lib/analyzer.js";
+import { normalizeHostname } from "../lib/hostname.js";
+
+const WARNING_PAGE = chrome.runtime.getURL("src/warning/warning.html");
+
+// True only for messages sent by the extension's own warning page. A content
+// script also runs as part of the extension, but its sender.url is the URL of
+// the website it is injected into.
+function isFromWarningPage(sender) {
+  return sender.id === chrome.runtime.id &&
+    typeof sender.url === "string" && sender.url.split(/[?#]/)[0] === WARNING_PAGE;
+}
 
 const BADGE = {
   [RISK.SAFE]: { text: "", color: "#2e7d32" },
@@ -77,8 +88,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return;
     }
     case "ALLOW_SITE": {
+      const hostname = normalizeHostname(msg.hostname);
+      if (!isFromWarningPage(sender) || !hostname) {
+        sendResponse({ ok: false });
+        return;
+      }
       getAllowlist().then(async (list) => {
-        if (!list.includes(msg.hostname)) list.push(msg.hostname);
+        if (!list.includes(hostname)) list.push(hostname);
         await chrome.storage.sync.set({ allowlist: list });
         sendResponse({ ok: true });
       });
