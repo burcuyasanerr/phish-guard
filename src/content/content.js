@@ -26,6 +26,18 @@
     }
   }
 
+  // The banner lives in a closed shadow root on an element with a random tag
+  // name and no id, so the page cannot find it with a fixed selector, style
+  // its contents, or reach inside it from a script. Inline !important styles on
+  // the host beat page rules such as "html > * { display: none !important }".
+  // If the page removes the host, it is put back until the user closes it.
+  const HOST_STYLE = [
+    "all: initial", "display: block", "position: fixed", "top: 0", "left: 0", "right: 0",
+    "z-index: 2147483647", "visibility: visible", "opacity: 1"
+  ].map((rule) => `${rule} !important`).join("; ");
+
+  const MAX_REATTACH = 10;
+
   if (signals.length === 0) return;
 
   chrome.runtime.sendMessage({ type: "PAGE_SIGNALS", signals }, (result) => {
@@ -36,23 +48,47 @@
   });
 
   function showBanner(result) {
-    if (document.getElementById("phish-guard-banner")) return;
+    const host = document.createElement(`x-${crypto.randomUUID()}`);
+    host.setAttribute("style", HOST_STYLE);
+    const root = host.attachShadow({ mode: "closed" });
+
+    const style = document.createElement("style");
+    style.textContent = `
+      .bar {
+        padding: 10px 16px; font: 600 14px system-ui, sans-serif; color: #fff;
+        text-align: center; background: ${result.level === "dangerous" ? "#c62828" : "#f57f17"};
+      }
+      button {
+        margin-left: 12px; background: none; border: none; color: #fff;
+        cursor: pointer; font-size: 14px;
+      }
+    `;
+
     const bar = document.createElement("div");
-    bar.id = "phish-guard-banner";
+    bar.className = "bar";
     bar.textContent =
       result.level === "dangerous"
         ? "⚠️ Phish Guard: This site looks dangerous. Do not enter personal information!"
         : "⚠️ Phish Guard: This site looks suspicious. Be careful.";
-    Object.assign(bar.style, {
-      position: "fixed", top: "0", left: "0", right: "0", zIndex: "2147483647",
-      padding: "10px 16px", font: "600 14px system-ui, sans-serif", color: "#fff",
-      background: result.level === "dangerous" ? "#c62828" : "#f57f17", textAlign: "center"
+
+    let reattached = 0;
+    const observer = new MutationObserver(() => {
+      if (!host.isConnected && reattached < MAX_REATTACH) {
+        reattached++;
+        document.documentElement.appendChild(host);
+      }
     });
+
     const close = document.createElement("button");
     close.textContent = "✕";
-    Object.assign(close.style, { marginLeft: "12px", background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: "14px" });
-    close.onclick = () => bar.remove();
+    close.onclick = () => {
+      observer.disconnect();
+      host.remove();
+    };
     bar.appendChild(close);
-    document.documentElement.appendChild(bar);
+
+    root.append(style, bar);
+    document.documentElement.appendChild(host);
+    observer.observe(document.documentElement, { childList: true });
   }
 })();

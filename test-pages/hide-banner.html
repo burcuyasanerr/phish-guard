@@ -6,13 +6,16 @@
   <style>
     /* A phishing page that knows the banner's id can hide it with one rule. */
     #phish-guard-banner { display: none !important; }
+    /* A page that does not know the id can try to hide anything added to <html>. */
+    html > :not(head):not(body) { display: none !important; }
   </style>
 </head>
 <body>
   <h1>Banner hiding (test)</h1>
   <p>
-    The password field on an HTTP page should make the warning banner appear, but this page
-    hides it with CSS and also removes it with a script after two seconds.
+    The password field on an HTTP page should make the warning banner appear. This page tries
+    to hide it with CSS, then after two seconds tries to remove it with a script, first by its
+    id and then by removing every element added directly to &lt;html&gt;.
   </p>
   <p id="status">Waiting for the banner…</p>
   <form action="/login" method="post" onsubmit="return false">
@@ -23,12 +26,23 @@
   <p><a href="index.html">Back to the list</a></p>
 
   <script>
+    const status = document.getElementById("status");
+    const added = () =>
+      [...document.documentElement.children].filter((el) => el !== document.head && el !== document.body);
+
     setTimeout(() => {
-      const banner = document.getElementById("phish-guard-banner");
-      document.getElementById("status").textContent = banner
-        ? "Found the banner by its id and removed it."
-        : "Could not find the banner by its id.";
-      banner?.remove();
+      const byId = document.getElementById("phish-guard-banner");
+      byId?.remove();
+      const others = added();
+      others.forEach((el) => el.remove());
+
+      setTimeout(() => {
+        status.textContent = [
+          byId ? "Found the banner by its id and removed it." : "Could not find the banner by its id.",
+          `Removed ${others.length} element(s) added to <html>.`,
+          added().length ? "The banner came back." : "Nothing came back."
+        ].join(" ");
+      }, 500);
     }, 2000);
   </script>
 </body>
