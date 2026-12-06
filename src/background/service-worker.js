@@ -18,10 +18,23 @@ const BADGE = {
   [RISK.DANGEROUS]: { text: "X", color: "#c62828" }
 };
 
-// Latest analysis result per tab (read by the popup).
-const results = new Map();
-// Extra signals reported by the page (content script).
-const pageSignals = new Map();
+// Per-tab state lives in chrome.storage.session, not in memory: Chrome stops
+// the service worker when it is idle, which would wipe in-memory Maps.
+// Keys: "result:<tabId>" (latest analysis, read by the popup) and
+// "signals:<tabId>" (signals reported by the content script).
+async function getForTab(prefix, tabId) {
+  const key = `${prefix}:${tabId}`;
+  const data = await chrome.storage.session.get(key);
+  return data[key];
+}
+
+function setForTab(prefix, tabId, value) {
+  return chrome.storage.session.set({ [`${prefix}:${tabId}`]: value });
+}
+
+function clearTab(tabId, prefixes = ["result", "signals"]) {
+  return chrome.storage.session.remove(prefixes.map((p) => `${p}:${tabId}`));
+}
 
 async function getAllowlist() {
   const { allowlist = [] } = await chrome.storage.sync.get("allowlist");
@@ -39,13 +52,14 @@ async function evaluateTab(tabId, url) {
 
   if (allowlist.includes(host)) {
     const r = { url, hostname: host, level: RISK.SAFE, score: 0, reasons: [], allowlisted: true };
-    results.set(tabId, r);
+    await setForTab("result", tabId, r);
     updateBadge(tabId, r);
     return r;
   }
 
-  const result = await analyzeUrl(url, pageSignals.get(tabId) || []);
-  results.set(tabId, result);
+  const signals = (await getForTab("signals", tabId)) || [];
+  const result = await analyzeUrl(url, signals);
+  await setForTab("result", tabId, result);
   updateBadge(tabId, result);
 
   // Redirect blocklisted sites to the warning page.
@@ -66,13 +80,12 @@ function updateBadge(tabId, result) {
 
 chrome.webNavigation.onCommitted.addListener(({ tabId, frameId, url }) => {
   if (frameId !== 0) return;
-  pageSignals.delete(tabId);
-  evaluateTab(tabId, url);
+  // Signals belong to the previous page; drop them before analyzing the new one.
+  clearTab(tabId, ["signals"]).then(() => evaluateTab(tabId, url));
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  results.delete(tabId);
-  pageSignals.delete(tabId);
+  clearTab(tabId);
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -80,13 +93,22 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case "PAGE_SIGNALS": {
       const tabId = sender.tab?.id;
       if (tabId == null) return;
-      pageSignals.set(tabId, resolvePageSignals(msg.signals));
-      evaluateTab(tabId, sender.tab.url).then((r) => sendResponse(r));
+      setForTab("signals", tabId, resolvePageSignals(msg.signals))
+        .then(() => evaluateTab(tabId, sender.tab.url))
+        .then((r) => sendResponse(r));
       return true;
     }
     case "GET_RESULT": {
-      sendResponse(results.get(msg.tabId) || null);
-      return;
+      // If nothing is stored (for example the tab was opened before the
+      // extension was installed or reloaded), analyze the tab now.
+      getForTab("result", msg.tabId)
+        .then(async (stored) => {
+          if (stored) return stored;
+          const tab = await chrome.tabs.get(msg.tabId);
+          return (await evaluateTab(msg.tabId, tab.url)) || null;
+        })
+        .then(sendResponse, () => sendResponse(null));
+      return true;
     }
     case "ALLOW_SITE": {
       const hostname = normalizeHostname(msg.hostname);

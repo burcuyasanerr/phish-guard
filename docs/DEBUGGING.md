@@ -57,8 +57,12 @@ If it still works, the feature survives the service worker restarting.
 > While the service worker's DevTools window is open, Chrome does not put it to sleep. Close that
 > window when you want to reproduce what real users see.
 
-### Known issue
+### Where tab state is kept
 
-The analysis results are currently kept in an in-memory `Map` in the service worker. After the
-service worker restarts, the popup shows *"This page has not been analyzed."* while the badge still
-shows the old result. The fix is to keep results in `chrome.storage.session` instead.
+Analysis results and page signals are stored per tab in `chrome.storage.session`
+(`result:<tabId>` and `signals:<tabId>`), so they survive the service worker restarting. To look at
+them, run this in the service worker's console:
+
+```js
+await chrome.storage.session.get(null);
+```
