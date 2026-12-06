@@ -23,12 +23,17 @@
       <tr>
         <td><a href="login-http.html">login-http.html</a></td>
         <td>Password field on an HTTP page</td>
-        <td>Dangerous, 80/100, red banner (the word "login" in the URL also adds 10)</td>
+        <td>Dangerous, 80/100, redirected to the warning page (the word "login" in the URL also adds 10)</td>
+      </tr>
+      <tr>
+        <td><a href="http://localhost:8000/login-http.html">login-http.html on localhost</a></td>
+        <td>The same page without the IP address points, to see the banner</td>
+        <td>Suspicious, 50/100, orange banner</td>
       </tr>
       <tr>
         <td><a href="cross-domain-form.html">cross-domain-form.html</a></td>
         <td>Password form that submits to another domain</td>
-        <td>Dangerous, 95/100, red banner</td>
+        <td>Dangerous, 95/100, redirected to the warning page</td>
       </tr>
       <tr>
         <td><a href="http://blocked.localhost:8000/clean.html">blocked.localhost</a></td>
@@ -36,9 +41,9 @@
         <td>Redirected to the red warning page</td>
       </tr>
       <tr>
-        <td><a href="hide-banner.html">hide-banner.html</a></td>
+        <td><a href="http://localhost:8000/hide-banner.html">hide-banner.html</a> (on localhost)</td>
         <td>A page that tries to hide and remove the warning banner (by id and generically)</td>
-        <td>The banner stays visible; the page reports "Could not find the banner by its id" and "The banner came back"</td>
+        <td>Suspicious, 40/100. The orange banner stays visible; the page reports "Could not find the banner by its id" and "The banner came back"</td>
       </tr>
       <tr>
         <td><a href="extension-probe.html">extension-probe.html</a></td>
@@ -47,5 +52,10 @@
       </tr>
     </tbody>
   </table>
+  <p>
+    Dangerous pages are sent to the warning page. "Continue anyway" there allows the whole host
+    (127.0.0.1 or localhost), so every test page on it is skipped afterwards. Remove the host in
+    Phish Guard's settings when you are done.
+  </p>
 </body>
 </html>
