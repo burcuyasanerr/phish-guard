@@ -16,7 +16,8 @@ Every page you open goes through a three-layer check:
    the password to another domain. (`src/content/content.js`)
 
 Based on the total score, the site is classified as **Safe / Suspicious / Dangerous**; the result is shown
-on the extension icon badge and in the popup.
+on the extension icon badge and in the popup. Dangerous sites (blocklisted, or a score of 60 or more) are
+redirected to the warning page; suspicious ones get a warning banner.
 
 ## Project structure
 

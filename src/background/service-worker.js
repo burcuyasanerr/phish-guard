@@ -62,8 +62,12 @@ async function evaluateTab(tabId, url) {
   await setForTab("result", tabId, result);
   updateBadge(tabId, result);
 
-  // Redirect blocklisted sites to the warning page.
-  if (result.blocked) {
+  // Send dangerous sites (blocklisted, or scoring 60+) to the warning page.
+  // This runs on navigation and again when the content script reports page
+  // signals, so a page that only becomes dangerous after its signals are
+  // counted is redirected too. The warning page is not http(s), so it is never
+  // evaluated itself, and "continue anyway" allowlists the host.
+  if (result.level === RISK.DANGEROUS) {
     const warning = chrome.runtime.getURL(
       `src/warning/warning.html?url=${encodeURIComponent(url)}`
     );
