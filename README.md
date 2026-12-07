@@ -1,4 +1,6 @@
-# Phish Guard 🛡️
+<img src="src/icons/logo.svg" alt="" width="96" height="96" />
+
+# Phish Guard
 
 A **Google Chrome** extension (Manifest V3) that detects malicious (malware) and phishing websites and warns the user.
 
@@ -35,6 +37,7 @@ phish-guard/
 │   │   └── blocklist.js       # Blocklist loading and lookup
 │   ├── data/
 │   │   └── blocklist.json     # Sample blocklist
+│   ├── icons/                 # Logo (SVG) and the 16/32/48/128 px PNG icons made from it
 │   ├── popup/                 # Window that opens when the icon is clicked
 │   ├── options/               # Settings (allowed sites)
 │   └── warning/               # Dangerous-site warning page
@@ -81,7 +84,7 @@ of the extension logs and how to run the service worker sleep test.
 
 ## Roadmap
 
-- [ ] Extension icons (16/32/48/128 px)
+- [x] Extension icons (16/32/48/128 px)
 - [ ] Google Safe Browsing API integration
 - [ ] Periodic download of PhishTank / URLhaus / OpenPhish lists
 - [ ] Look-alike domain (typosquatting) detection using Levenshtein distance
