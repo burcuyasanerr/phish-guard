@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Phish Guard logo: a fishing hook held inside a shield. Kept simple so it
+       still reads at 16 px; the lower right corner stays clear for the badge. -->
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b5bdb"/>
+      <stop offset="1" stop-color="#0ca678"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Shield -->
+  <path d="M64 6 L114 22 V58 C114 92 92 112 64 124 C36 112 14 92 14 58 V22 Z"
+        fill="url(#shield)"/>
+  <!-- Soft highlight on the upper half -->
+  <path d="M64 12 L108 26 V58 C108 62 107.7 66 107 70 H21 C20.3 66 20 62 20 58 V26 Z"
+        fill="url(#shine)"/>
+
+  <!-- Hook: eye, shank, bend and barbed point -->
+  <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="78" cy="32" r="7.5"/>
+    <path d="M78 39.5 V78 A19 19 0 0 1 40 78 V64"/>
+    <path d="M40 64 L52 74"/>
+  </g>
+</svg>
