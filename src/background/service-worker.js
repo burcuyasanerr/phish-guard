@@ -97,9 +97,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case "PAGE_SIGNALS": {
       const tabId = sender.tab?.id;
       if (tabId == null) return;
-      setForTab("signals", tabId, resolvePageSignals(msg.signals))
-        .then(() => evaluateTab(tabId, sender.tab.url))
-        .then((r) => sendResponse(r));
+      const url = sender.tab.url;
+      const signals = resolvePageSignals(msg.signals);
+      (async () => {
+        // With no signals the score cannot change, so reuse the result stored
+        // when the page was committed instead of analyzing it (and possibly
+        // redirecting it) a second time.
+        if (signals.length === 0) {
+          const stored = await getForTab("result", tabId);
+          if (stored && stored.url === url) return stored;
+        }
+        await setForTab("signals", tabId, signals);
+        return evaluateTab(tabId, url);
+      })().then(sendResponse, () => sendResponse(null));
       return true;
     }
     case "GET_RESULT": {

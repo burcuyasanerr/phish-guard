@@ -1,5 +1,7 @@
 // Collects risk signals from the page content and sends their ids to the
 // background, which decides how much each signal counts (src/lib/page-signals.js).
+// The background replies with the page's result; suspicious and dangerous
+// pages get a warning banner, whether the risk comes from the URL or the page.
 // Note: content scripts cannot be loaded as ES modules, so this file is self-contained.
 
 (function () {
@@ -38,8 +40,8 @@
 
   const MAX_REATTACH = 10;
 
-  if (signals.length === 0) return;
-
+  // Always report, even with no signals: the URL alone can make the page
+  // suspicious, and the reply tells us whether to show the banner.
   chrome.runtime.sendMessage({ type: "PAGE_SIGNALS", signals }, (result) => {
     if (chrome.runtime.lastError || !result) return;
     if (result.level === "dangerous" || result.level === "suspicious") {
