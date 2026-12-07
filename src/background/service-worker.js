@@ -46,7 +46,12 @@ function isHttp(url) {
 }
 
 async function evaluateTab(tabId, url) {
-  if (!isHttp(url)) return;
+  if (!isHttp(url)) {
+    // Not a web page (new tab, chrome://, the warning page, a file): there is
+    // nothing to score, so make sure the previous page's badge does not linger.
+    chrome.action.setBadgeText({ tabId, text: "" });
+    return;
+  }
   const host = new URL(url).hostname;
   const allowlist = await getAllowlist();
 
@@ -84,8 +89,9 @@ function updateBadge(tabId, result) {
 
 chrome.webNavigation.onCommitted.addListener(({ tabId, frameId, url }) => {
   if (frameId !== 0) return;
-  // Signals belong to the previous page; drop them before analyzing the new one.
-  clearTab(tabId, ["signals"]).then(() => evaluateTab(tabId, url));
+  // The stored result and signals belong to the previous page; drop them before
+  // analyzing the new one, so the popup never shows an old page's result.
+  clearTab(tabId).then(() => evaluateTab(tabId, url));
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {

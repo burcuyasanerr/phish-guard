@@ -10,7 +10,10 @@ async function init() {
   const status = document.getElementById("status");
 
   if (!result) {
-    status.textContent = "This page has not been analyzed.";
+    const isWebPage = /^https?:/.test(tab.url || "");
+    status.textContent = isWebPage
+      ? "This page has not been analyzed."
+      : "Phish Guard only checks web pages (http and https).";
     return;
   }
 
